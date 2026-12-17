@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+android/
+ios/
+.env*
+*.log
+.DS_Store
+*.keystore
+*.pem
+*.p8
+*.p12
+record/
+preview/
+/*.png
