@@ -22,6 +22,7 @@ jobs:
           ln -s "$PWD/dist" preview/offline-shop-visit-tracker
           python3 -m http.server 8412 --directory preview &
           node scripts/smoke.mjs
+          node scripts/restart.mjs
       - uses: actions/upload-artifact@v5
         if: always()
         with:

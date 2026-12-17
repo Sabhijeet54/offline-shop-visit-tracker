@@ -115,3 +115,33 @@ test("validate trimmed shop and known outcome", () => {
   assert.ok(validate("Market", ""));
   assert.equal(validate("Market", "No order"), undefined);
 });
+
+test("reconnect while a request is in flight retries once without overlap", async () => {
+  const { store } = setup();
+  let rejectRequest!: () => void;
+  let attempts = 0;
+  const q = new VisitQueue(
+    store,
+    async () => {
+      attempts++;
+      if (attempts === 1)
+        await new Promise<void>((_, reject) => {
+          rejectRequest = () => reject(Error("lost connection"));
+        });
+    },
+    () => {},
+    () => assert.fail(),
+  );
+  await q.start();
+  q.connect(true);
+  await q.add(visit);
+  await tick();
+  assert.equal(q.rows[0].status, "syncing");
+  q.connect(false);
+  q.connect(true);
+  assert.equal(attempts, 1);
+  rejectRequest();
+  await tick();
+  assert.equal(attempts, 2);
+  assert.equal(q.rows[0].status, "synced");
+});
